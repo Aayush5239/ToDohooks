@@ -1,0 +1,154 @@
+App.js:-
+import React, { useState } from 'react';
+import './styles.css';
+import Header from './Header';
+import ToDoList from './ToDoList';
+import data from './data.json';
+import ToDoForm from './ToDoForm';
+
+function App() {
+  const [toDoList, setToDoList] = useState(data);
+  
+  const addTask = (userInput) => {
+    const maxId = toDoList.reduce((max, task) => (task.id > max ? task.id : max), 0);
+    const newTask = {
+      id: maxId + 1,
+      task: userInput,
+      complete: false,
+    };
+    setToDoList([...toDoList, newTask]);
+  };
+  
+  const handleToggle = (id) => {
+    const updatedList = toDoList.map((task) =>
+      task.id === id ? { ...task, complete: !task.complete } : task
+    );
+    setToDoList(updatedList);
+  };
+  
+  const handleFilter = () => {
+    const filteredList = toDoList.filter((task) => !task.complete);
+    setToDoList(filteredList);
+  };
+
+  return (
+    <div className="App">
+      <Header />
+      <ToDoList toDoList={toDoList} handleToggle={handleToggle} handleFilter={handleFilter} />
+      <ToDoForm addTask={addTask} />    
+    </div>
+  );
+}
+
+export default App;
+
+Header.js:-
+import React from 'react';
+ 
+const Header = () => {
+   return (
+     <header>
+       <h1>To Do List</h1>
+     </header>
+   );
+};
+ 
+export default Header;
+
+
+data.json :-
+[
+  { "id": 1, "task": "Give dog a bath", "complete": true },
+  { "id": 2, "task": "Do laundry", "complete": true },
+  { "id": 3, "task": "Vacuum floor", "complete": false },
+  { "id": 4, "task": "Feed cat", "complete": true },
+  { "id": 5, "task": "Change light bulbs", "complete": false },
+  { "id": 6, "task": "Go to Store", "complete": true },
+  { "id": 7, "task": "Fill gas tank", "complete": true },
+  { "id": 8, "task": "Change linens", "complete": false },
+  { "id": 9, "task": "Rake leaves", "complete": true },
+  { "id": 10, "task": "Bake Cookies", "complete": false },
+  { "id": 11, "task": "Take nap", "complete": true },
+  { "id": 12, "task": "Read book", "complete": true },
+  { "id": 13, "task": "Exercise", "complete": false },
+  { "id": 14, "task": "Give dog a bath", "complete": false },
+  { "id": 15, "task": "Do laundry", "complete": false },
+  { "id": 16, "task": "Vacuum floor", "complete": false },
+  { "id": 17, "task": "Feed cat", "complete": true },
+  { "id": 18, "task": "Change light bulbs", "complete": false },
+  { "id": 19, "task": "Go to Store", "complete": false },
+  { "id": 20, "task": "Fill gas tank", "complete": false }
+] 
+
+toDoList.js:-
+import React from 'react';
+import ToDo from './ToDo';
+
+const ToDoList = ({ toDoList, handleToggle, handleFilter }) => {
+  return (
+    <div>
+      {toDoList.map((todo) => (
+        <ToDo key={todo.id} todo={todo} handleToggle={handleToggle} />
+      ))}
+      <button className="clear-button" onClick={handleFilter}>
+        Clear Completed
+      </button>
+    </div>
+  );
+};
+
+export default ToDoList;
+
+
+ToDo.js:-
+import React from 'react';
+
+const ToDo = ({ todo, handleToggle }) => {
+  return (
+    <div
+      className={todo.complete ? 'strike' : ''}
+      onClick={() => handleToggle(todo.id)}
+    >
+      {todo.task}
+    </div>
+  );
+};
+
+export default ToDo;
+
+
+ToDoForm.js:-
+import React, { useState } from 'react';
+
+const ToDoForm = ({ addTask }) => {
+  const [userInput, setUserInput] = useState('');
+
+  const handleChange = (e) => {
+    setUserInput(e.target.value);
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (userInput.trim()) {
+      addTask(userInput);
+      setUserInput('');
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="todo-form">
+      <input
+        type="text"
+        value={userInput}
+        onChange={handleChange}
+        placeholder="Enter task..."
+        className="todo-input"
+      />
+      <button type="submit" className="add-button">
+        Add Task
+      </button>
+    </form>
+  );
+};
+
+export default ToDoForm;
